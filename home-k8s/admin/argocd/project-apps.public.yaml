@@ -15,3 +15,5 @@ spec:
       kind: '*'
     - group: postgresql.cnpg.io
       kind: Cluster
+    - group: ''
+      kind: Service

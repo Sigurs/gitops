@@ -4,7 +4,9 @@ metadata:
   name: postgres
 spec:
   instances: 1
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:549fb90bb0f5ec531b2e26fb3181f94f616e57d3e9661437522f0532860672c9
+  # standard, not minimal: the imported databases keep the old server's
+  # en_US.utf8 locale, and only standard ships locales beyond C.UTF-8.
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie@sha256:1c9eaa2c2ac01df8deb789cd992f50d5814fa5b47e97e9ee83849638bd62c93f
   # A PDB on a single instance would block node drains.
   enablePDB: false
   resources:
@@ -19,18 +21,25 @@ spec:
   storage:
     size: 20Gi
     storageClass: local-path-retain
-  # One-off: on first creation, copy the prh database from the old postgres
-  # deployment. Ignored once the cluster exists.
+  # One-off: on first creation, copy databases and roles (with their
+  # passwords) from the old postgres deployment. Ignored once the cluster
+  # exists. No initdb database/owner, so CNPG adds no extra app database.
   bootstrap:
     initdb:
-      database: prh
-      owner: prh
       localeProvider: builtin
       builtinLocale: C.UTF-8
       import:
-        type: microservice
+        type: monolith
         databases:
-          - prh
+          - apps_prh
+          - apps_siggydev-dev
+          - apps_sighop-dev
+          - apps_sighop-prod
+        roles:
+          - apps_prh
+          - apps_siggydev-dev
+          - apps_sighop-dev
+          - apps_sighop-prod
         source:
           externalCluster: old-postgres
   externalClusters:

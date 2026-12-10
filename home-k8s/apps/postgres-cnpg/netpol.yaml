@@ -63,3 +63,26 @@ spec:
               kubernetes.io/metadata.name: apps-prh
       ports:
         - port: 5432
+---
+# Clients outside the cluster (siggydev, sighop) via NodePort 30432:
+# everything except the pod and service CIDRs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-cnpg-from-outside-cluster
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.42.0.0/16
+              - 10.43.0.0/16
+      ports:
+        - protocol: TCP
+          port: 5432

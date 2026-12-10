@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - netpol.yaml
   - cluster.yaml
+  - service-nodeport.yaml

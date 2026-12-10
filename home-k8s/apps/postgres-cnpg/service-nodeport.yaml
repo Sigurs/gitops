@@ -7,10 +7,11 @@ spec:
   # Local keeps the real client IP, which the netpol ipBlock rule matches on.
   externalTrafficPolicy: Local
   selector:
-    app.kubernetes.io/name: postgres
+    cnpg.io/cluster: postgres
+    cnpg.io/instanceRole: primary
   ports:
   - name: postgres
     protocol: TCP
     port: 5432
-    targetPort: postgres
+    targetPort: 5432
     nodePort: 30432
