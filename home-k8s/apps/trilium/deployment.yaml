@@ -21,7 +21,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: trilium
-          image: triliumnext/trilium:stable@sha256:be93e82699b12950ac4e2e7b565ce092fe215b8dd6ddfc47921e37b49e6a0e8b  # trilium:v0.106.0
+          image: triliumnext/trilium:stable@sha256:2d4031c311d6395efddd29a006f2c4fab6b785aea35773ad0357d74c5fe90c43  # trilium:v0.108.0
           # At the time the rootless image is not available, so we need to skip the startpoint that uses su.
           command: ["node", "./main.mjs"]
           securityContext:

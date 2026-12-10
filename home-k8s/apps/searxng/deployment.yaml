@@ -21,7 +21,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: container
-          image: searxng/searxng:latest@sha256:85492ba800a861e3e8ff6014c430e81369fe6ca766a9990595f616d1ce95b272  # searxng:2026.10.9-f4822b3fc
+          image: searxng/searxng:latest@sha256:649ac027b32c7175cd21f7dfb52d2aac208a4366d8fdb5df9861320b8c377581  # searxng:2026.12.6-410179429
           securityContext:
             runAsUser: 977
             runAsGroup: 977

@@ -14,7 +14,7 @@ spec:
       operator: DoesNotExist
   serviceAccountName: system-upgrade
   upgrade:
-    image: rancher/k3s-upgrade:v1.36.5-k3s1@sha256:95f3adc47b8355bc77b0cad60e2cb7f243e6f90480b96cd502081b37b19e0357  # matches stable channel
+    image: rancher/k3s-upgrade:v1.37.3-k3s1@sha256:bacf86fdc3449d96afacc27d93fcacc08f68d0450b0cbdc9bc65bdaa70109bc2  # matches stable channel
 #  version: v1.24.6+k3s1
   # Enable automatic upgrades
   channel: https://update.k3s.io/v1-release/channels/stable

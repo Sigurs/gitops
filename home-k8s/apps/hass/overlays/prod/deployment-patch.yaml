@@ -7,7 +7,7 @@ spec:
     spec:
       containers:
         - name: hass
-          image: ghcr.io/home-assistant/home-assistant:stable@sha256:1b64d38f38d922bf9d59336451fd6453e1d614f934456af4ee3d2a51061be3a4  # home-assistant:2026.10.0
+          image: ghcr.io/home-assistant/home-assistant:stable@sha256:fabc5f84d03dec802ed41cf744f6b66440d5b02a93ab5760d30e6b18d0abd630  # home-assistant:2026.12.1
           # Give access to esp32
 #          resources:
 #            limits:

@@ -19,7 +19,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: cyberchef
-          image: ghcr.io/sigurs/container-rebuilds/cyberchef:v11.5.0@sha256:611a0fa4f25bbb7654de5437b6742ea26c01c99ca31849cf3bc41d396b7006ff
+          image: ghcr.io/sigurs/container-rebuilds/cyberchef:v11.7.0@sha256:df8845941b6e0d129ac5410458150e94915889f7b64cfa3ffd5f8fce537c5838
           securityContext:
             runAsUser: 101
             runAsGroup: 101

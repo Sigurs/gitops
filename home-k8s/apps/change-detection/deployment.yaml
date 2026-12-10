@@ -17,7 +17,7 @@ spec:
       hostUsers: false
       containers:
         - name: change-detection
-          image: dgtlmoon/changedetection.io:0.60@sha256:34df3680db1cbffc45ac1e9c1514bc0507dd0c5b5fde47d1992fe6f14a7b40e4  # changedetection.io:0.60.8
+          image: dgtlmoon/changedetection.io:0.71@sha256:abac7e59b7dd891e25b4f9aba264335fc382c4bfd0fea57c33b0aca336784351  # changedetection.io:0.71.1
           securityContext:
             runAsNonRoot: true
             runAsUser: 1000

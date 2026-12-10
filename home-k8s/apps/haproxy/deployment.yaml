@@ -17,7 +17,7 @@ spec:
       hostUsers: false
       containers:
         - name: haproxy
-          image: haproxy:lts-alpine@sha256:7af8255207ee9964ccb4eec8ce4b7a40b777769665e3ae83897fb01b24d8a43a  # haproxy:3.4.6
+          image: haproxy:lts-alpine@sha256:6e95fb84d945cac83ce618e2223dee6ce2fca126f87c20e5186cd131c773d642  # haproxy:3.4.9
           securityContext:
             allowPrivilegeEscalation: false
             seccompProfile:
