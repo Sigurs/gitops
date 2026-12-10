@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps.public
+spec:
+  sourceRepos:
+    - https://github.com/Sigurs/gitops.git
+  sourceNamespaces: []
+  destinations: 
+  - server: https://kubernetes.default.svc
+    namespace: postgres
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: networking.k8s.io
+      kind: '*'
+    - group: postgresql.cnpg.io
+      kind: Cluster

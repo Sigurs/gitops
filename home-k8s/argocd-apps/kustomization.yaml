@@ -9,6 +9,7 @@ resources:
   - namespaces.yaml
   - admin/akri.yaml
   - admin/cert-manager.yaml
+  - admin/cnpg.yaml
   - admin/system-upgrade.yaml
   - admin/traefik.yaml
 
@@ -18,6 +19,7 @@ resources:
   - apps/haproxy.yaml
   - apps/open-webui.yaml
   - apps/postgres.yaml
+  - apps/postgres-cnpg.yaml
   - apps/prh.yaml
   - apps/prod-hass.yaml
   - apps/searxng.yaml

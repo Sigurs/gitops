@@ -5,6 +5,7 @@ resources:
   - admin/akri.yaml
   - admin/argocd.yaml
   - admin/cert-manager.yaml
+  - admin/cnpg-system.yaml
   - admin/system-upgrade-controller.yaml
   - admin/traefik.yaml
 

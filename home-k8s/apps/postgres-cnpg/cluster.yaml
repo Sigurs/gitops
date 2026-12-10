@@ -1,0 +1,45 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:549fb90bb0f5ec531b2e26fb3181f94f616e57d3e9661437522f0532860672c9
+  # A PDB on a single instance would block node drains.
+  enablePDB: false
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  postgresql:
+    parameters:
+      shared_buffers: 64MB
+  storage:
+    size: 20Gi
+    storageClass: local-path-retain
+  # One-off: on first creation, copy the prh database from the old postgres
+  # deployment. Ignored once the cluster exists.
+  bootstrap:
+    initdb:
+      database: prh
+      owner: prh
+      localeProvider: builtin
+      builtinLocale: C.UTF-8
+      import:
+        type: microservice
+        databases:
+          - prh
+        source:
+          externalCluster: old-postgres
+  externalClusters:
+    - name: old-postgres
+      connectionParameters:
+        host: postgres
+        user: postgres
+        dbname: postgres
+        sslmode: disable
+      password:
+        name: postgres
+        key: POSTGRES_PASSWORD
