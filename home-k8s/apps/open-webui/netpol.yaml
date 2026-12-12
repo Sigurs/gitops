@@ -139,3 +139,20 @@ spec:
               app.kubernetes.io/name: trilium
       ports:
         - port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-to-172-20-4-231
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: open-webui
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 172.20.4.231/32
+      ports:
+        - port: 3000
