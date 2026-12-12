@@ -20,6 +20,15 @@ spec:
   postgresql:
     parameters:
       shared_buffers: 64MB
+  # Roles for databases created after the import. The password secrets are
+  # created by hand (kubernetes.io/basic-auth, labelled cnpg.io/reload=true).
+  managed:
+    roles:
+      - name: apps_open-webui
+        ensure: present
+        login: true
+        passwordSecret:
+          name: apps-open-webui-db
   storage:
     size: 20Gi
     storageClass: local-path-retain

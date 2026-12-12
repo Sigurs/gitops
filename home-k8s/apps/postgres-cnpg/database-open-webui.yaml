@@ -1,0 +1,14 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: apps-open-webui
+spec:
+  cluster:
+    name: postgres
+  name: apps_open-webui
+  owner: apps_open-webui
+  # pgvector ships in the standard image but isn't a trusted extension, so
+  # the operator creates it as superuser.
+  extensions:
+    - name: vector
+      ensure: present

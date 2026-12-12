@@ -6,7 +6,7 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: open-webui
-  replicas: 0
+  replicas: 1
   revisionHistoryLimit: 2
   template:
     metadata:
