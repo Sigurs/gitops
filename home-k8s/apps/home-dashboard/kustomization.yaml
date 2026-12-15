@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - netpol.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - tls.yaml
+
+images:
+  - name: ghcr.io/sigurs/home-dashboard
+    newTag: 0.1.0
+    digest: sha256:9b2fdfdf8626ec48d2c53a7f49e7e573f62e9b259aa8adce58166aeddfa5de77

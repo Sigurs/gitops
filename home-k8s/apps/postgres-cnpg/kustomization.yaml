@@ -5,4 +5,5 @@ resources:
   - netpol.yaml
   - cluster.yaml
   - database-open-webui.yaml
+  - database-home-dashboard.yaml
   - service-nodeport.yaml

@@ -17,6 +17,7 @@ resources:
   - apps/chromium.yaml
   - apps/cyberchef.yaml
   - apps/haproxy.yaml
+  - apps/home-dashboard.yaml
   - apps/open-webui.yaml
   - apps/postgres.yaml
   - apps/postgres-cnpg.yaml

@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: home-dashboard
+spec:
+  tls:
+    - hosts:
+        - home.sigurs.io
+      secretName: home-dashboard-tls
+  rules:
+    - host: home.sigurs.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: home-dashboard
+                port:
+                  name: http

@@ -63,6 +63,12 @@ spec:
               kubernetes.io/metadata.name: apps-prh
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: home-dashboard
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: home-dashboard
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: open-webui
           podSelector:
             matchLabels:

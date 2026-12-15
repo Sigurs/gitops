@@ -1,0 +1,9 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: apps-home-dashboard
+spec:
+  cluster:
+    name: postgres
+  name: apps_home-dashboard
+  owner: apps_home-dashboard

@@ -29,6 +29,11 @@ spec:
         login: true
         passwordSecret:
           name: apps-open-webui-db
+      - name: apps_home-dashboard
+        ensure: present
+        login: true
+        passwordSecret:
+          name: apps-home-dashboard-db
   storage:
     size: 20Gi
     storageClass: local-path-retain

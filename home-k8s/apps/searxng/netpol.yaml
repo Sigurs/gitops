@@ -103,3 +103,22 @@ spec:
             app.kubernetes.io/name: open-webui
       ports:
         - port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-home-dashboard
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: home-dashboard
+        podSelector:
+          matchLabels:
+            app.kubernetes.io/name: home-dashboard
+      ports:
+        - port: 8080

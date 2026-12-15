@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: home-dashboard
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: home-dashboard
+  replicas: 1
+  revisionHistoryLimit: 2
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: home-dashboard
+    spec:
+      automountServiceAccountToken: false
+      hostUsers: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: home-dashboard
+          image: ghcr.io/sigurs/home-dashboard:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: TZ
+              value: Europe/Helsinki
+          envFrom:
+            # DATABASE_URL, MIKROTIK_URL, MIKROTIK_USERNAME, MIKROTIK_PASSWORD
+            - secretRef:
+                name: home-dashboard
+          ports:
+            - containerPort: 8080
+              name: http
+          volumeMounts:
+            - name: config
+              mountPath: /config.yaml
+              subPath: config.yaml
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+      volumes:
+        # Created by hand, not in git: kubectl create configmap home-dashboard-config
+        - name: config
+          configMap:
+            name: home-dashboard-config

@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: home-dashboard
+spec:
+  commonName: home.sigurs.io
+  secretName: home-dashboard-tls
+  dnsNames:
+    - home.sigurs.io
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
