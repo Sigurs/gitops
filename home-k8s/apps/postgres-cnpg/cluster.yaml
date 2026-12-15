@@ -27,11 +27,15 @@ spec:
       - name: apps_open-webui
         ensure: present
         login: true
+        connectionLimit: -1
+        inherit: true
         passwordSecret:
           name: apps-open-webui-db
       - name: apps_home-dashboard
         ensure: present
         login: true
+        connectionLimit: -1
+        inherit: true
         passwordSecret:
           name: apps-home-dashboard-db
   storage:
