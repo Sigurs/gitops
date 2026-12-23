@@ -11,4 +11,4 @@ resources:
 images:
   - name: ghcr.io/sigurs/home-dashboard
     newTag: 0.1.0
-    digest: sha256:e7d9b514098ae1787086a7ddbb68817db35eec3b35bcfd5dc24086059dbed6e4
+    digest: sha256:b7f4ddc163020685c7e99524d2e26eabcf3ee828f056ba0a2a101e6bf75755c3
