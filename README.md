@@ -1,84 +1,66 @@
-# Sigurs' GitOps Repository
+# Sigurs' GitOps
 
-## General Information
-This is the public gitops repo, but a private one also exists.  
-Both are used to deploy software to these clusters, so not everything is visible here.  
-This also has an effect on deployment patterns.  
+Two Kubernetes clusters, one at home and one in the cloud, defined in Git and deployed with Argo CD.
 
-With regards to security, the clusters default to enforcing UserNamespaces and restricted PodSecurityAdmission profiles.  
-Firewalls and NetworkPolicies are mainly default deny for incoming and outgoing traffic.  
-Where Cilium is used, Cilium's CiliumClusterwideNetworkPolicies are used for host firewall rules.
+I run these for services I use daily, and treat them the way I would treat production: least privilege, tight network policies and changes tracked in Git.
 
+```mermaid
+flowchart LR
+    git["GitHub<br/>this repo + a private one"]
+    lan(["Home network"])
+    web(["Internet"])
+    cf["Cloudflare"]
 
-# Clusters
+    subgraph home["home-k8s · k3s on Raspberry Pi 5"]
+        hargo["Argo CD"]
+        htraefik["Traefik<br/>+ cert-manager"]
+        happs["Apps"]
+        pg[("PostgreSQL<br/>CloudNativePG")]
+    end
 
-## Proxima
-Cluster located mainly in Hetzner Cloud.  
-Replaces the old hcloud-cluster01.  
+    subgraph proxima["proxima · k3s on Hetzner Cloud"]
+        pargo["Argo CD"]
+        tunnel["cloudflared"]
+        papps["Apps"]
+    end
 
-## Cluster info
-Kubernetes: k3s  
-Networking:
-- CNI used is Cilium that is configured to use native routing. Traffic routed through Hetzner Cloud Networks.
-- Instead of utilizing Hetzner's (paid) load balancers, by default Cloudflared is used for incoming traffic.
+    git -. pulled by .-> hargo
+    git -. pulled by .-> pargo
+    lan -->|HTTPS| htraefik --> happs --> pg
+    web --> cf -->|tunnel| tunnel --> papps
+```
 
+## Highlights
 
-## Cluster: hcloud-cluster01
-Cluster in Hetzner cloud. Publically accessible.<br>
-Bit of a fast setup and not ideal.
+- **Root in a container is not root on the host.** Every Deployment here runs in its own [user namespace](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), so even software that insists on root, like [Home Assistant](home-k8s/apps/hass/base/deployment.yaml), is unprivileged on the node.
+- **Network access is explicit.** Almost every app starts from default-deny in both directions, then gets only the connections it needs ([example](home-k8s/apps/open-webui/netpol.yaml)). On proxima, Cilium also limits Argo CD's outbound traffic [by domain name](proxima/infra/argocd/cilium-network-policy.yaml).
+- **No load balancer to pay for.** Proxima's apps are published through an outbound [Cloudflare Tunnel](proxima/infra/cloudflared/deployment.yaml) instead of a Hetzner load balancer.
+- **Real certificates on a private network.** cert-manager uses DNS-01 challenges, so home services get Let's Encrypt certificates without being exposed to the internet.
+- **Databases as code.** CloudNativePG manages PostgreSQL, and the move from the old server was itself [declared in the manifest](home-k8s/apps/postgres-cnpg/cluster.yaml).
+- **Controlled updates.** Third-party images on home-k8s are pinned by digest, while k3s [upgrades itself](home-k8s/admin/system-upgrade/server-plan.yaml) from the stable channel.
 
-## Cluster: home-k8s
-### Drawing (work in progress)
-![](assets/drawing.png)
+## Clusters
 
-Cluster located at home. No public access.<br>
-HA is not the goal here due to different hardware.<br>
-Utilizes Ansible.
+| | [home-k8s](home-k8s/) | [proxima](proxima/) |
+|---|---|---|
+| **Runs on** | Raspberry Pi 5 | Hetzner Cloud |
+| **Reachable from** | Home network only | Internet, through Cloudflare |
+| **Network policy** | Kubernetes NetworkPolicy | Cilium, with native routing |
+| **Platform** | Argo CD, Traefik, cert-manager, CloudNativePG, Akri | Argo CD, Cilium, cloudflared, Traefik, Hetzner CCM and CSI |
+| **Apps** | Home Assistant, Open WebUI, SearXNG, Trilium, changedetection.io and more | File upload, whoami |
 
-Highlights:
-- [UserNamespacesSupport](https://kubernetes.io/docs/tasks/configure-pod-container/user-namespaces/) is used for security due to some containers requiring root.
+High availability is not a goal at home; simplicity is.
 
-### Nodes
-- home-k8s01
-    - RaspberryPi 5 8GB
-- home-k8s02 (upcoming)
-    - VM running inside Proxmox
-- xxx (upcoming)
-    - Desktop with GPU resources.
+## How it fits together
 
-### Services
-#### Service:  AdGuard Home
-Please not that AdGuard needs to be deployed with --server side flag.<br>
-This is due to kubectl not being able to handle multiple protocols on the same port.<br>
-Example: `kubectl apply --server-side --force-conflicts -n prod-adguard -k .`
+Each cluster follows Argo CD's app-of-apps pattern:
 
-Requires root on first start - or UserNamespaces.
+```text
+<cluster>/
+├── argocd-apps/     # what Argo CD deploys; start here
+├── namespaces/      # one namespace per component
+├── admin/ or infra/ # platform components
+└── apps/            # workloads, one directory each
+```
 
-
-#### Service:  Home Assistant
-Configuration Migrated from a previous setup.<br>
-Utilizes UserNamespaces to mitigate security concerns related to needing to be started as root.<br>
-TODO: Bluetooth & other devices
-
-#### Service: cert-manager
-Used as a Certificate Authority for applications and for requesting Let's Encrypt certificates. <br>
-Let's Encrypt ClusterIssuer yamls need to be manually filed and ran.
-
-#### Service: system-upgrade
-Utilize k3s' system-upgrade-controller to keep nodes up to date.
-
-# Unraid
-At home the main storage solution is based on Unraid. <br>
-As the kubernetes nfs CSI is yet to support user namespaces, I need to run certain software via Unraid's docker capabilities. <br>
-All of these are ran with `--security-opt=no-new-privileges --cap-drop=all --user xxx:xxx` to prevent privilege escalation issues - we are running public containers here so you can never be too careful :) <br>
-
-Running some of these directly on the storage also improves performance.<br>
-
-## Unraid: PostgreSQL 17
-Postgres is a database I host on unraid for performance reasons - it's nvme backed.
-
-## Unraid: valkey (redis fork)
-Certain software requires a k/v store. 
-
-## Unraid: borgmatic
-Backup solution that takes all the files, database dumps, etc. and backs them up offsite.
+A private repository, deployed the same way, holds what shouldn't be public. Secrets are not stored here.
